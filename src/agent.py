@@ -16,18 +16,28 @@ client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 FALLBACK_MODEL = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
 
+_last_call = 0.0
+MIN_GAP = float(os.getenv("MIN_SECONDS_BETWEEN_CALLS", "4.5"))   # keeps you under 15 requests/min
+
 
 def call_model(**kwargs):
-    """Call Gemini, retrying when the server is busy, then try a backup model."""
+    """Call Gemini with a throttle, retrying on busy servers and rate limits."""
+    global _last_call
     last_error = None
     for model in [MODEL, FALLBACK_MODEL]:
         for attempt in range(4):
+            gap = MIN_GAP - (time.time() - _last_call)
+            if gap > 0:
+                time.sleep(gap)
+            _last_call = time.time()
             try:
                 return client.models.generate_content(model=model, **kwargs)
-            except errors.ServerError as e:
+            except errors.APIError as e:
+                if e.code not in (429, 500, 503, 504):
+                    raise
                 last_error = e
-                wait = 2 ** attempt
-                print(f"  [model busy, retrying in {wait}s]")
+                wait = 60 if e.code == 429 else 2 ** attempt
+                print(f"  [error {e.code}: waiting {wait}s, then retrying]")
                 time.sleep(wait)
     raise last_error
 
