@@ -35,9 +35,15 @@ def build_index():
     return len(ids)
 
 
-def search_policies(question, n_results=3):
+def search_policies(question: str, n_results: int = 3) -> list:
     """Return the policy pieces most relevant to the question, with their source file."""
-    collection = client.get_collection("policies")
+    try:
+        collection = client.get_collection("policies")
+    except Exception:
+        # The index isn't in the repo, so build it the first time it's needed.
+        build_index()
+        collection = client.get_collection("policies")
+
     results = collection.query(query_texts=[question], n_results=n_results)
     return [
         {"source": meta["source"], "text": doc}

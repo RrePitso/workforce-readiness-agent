@@ -13,7 +13,7 @@ def parse_skills(skills_str):
     return result
 
 
-def get_employee(name):
+def get_employee(name: str) -> dict:
     """Look up one employee by name and report any data problems."""
     df = load_employees()
     match = df[df["name"].str.lower() == name.strip().lower()]
@@ -45,7 +45,7 @@ def get_employee(name):
     }
 
 
-def compare_skills_to_role(name, role):
+def compare_skills_to_role(name: str, role: str) -> dict:
     """Compare an employee's skills to a role's requirements and list the gaps."""
     emp = get_employee(name)
     if emp["status"] != "ok":
