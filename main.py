@@ -4,4 +4,7 @@ while True:
     q = input("\nAsk the agent (or 'quit'): ").strip()
     if q.lower() == "quit":
         break
-    request_approval(get_recommendation(q))
+    try:
+        request_approval(get_recommendation(q))
+    except Exception as e:
+        print(f"Sorry, that request failed: {e}\nPlease try again.")

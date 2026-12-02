@@ -14,11 +14,21 @@ def parse_skills(skills_str):
 
 
 def get_employee(name: str) -> dict:
-    """Look up one employee by name and report any data problems."""
+    """Look up one employee by full or partial name and report any data problems."""
     df = load_employees()
-    match = df[df["name"].str.lower() == name.strip().lower()]
+    needle = name.strip().lower()
+
+    match = df[df["name"].str.lower() == needle]
+    if match.empty:
+        match = df[df["name"].str.lower().str.contains(needle, regex=False)]
     if match.empty:
         return {"status": "not_found", "message": f"No employee called '{name}'."}
+    if len(match) > 1:
+        return {
+            "status": "ambiguous",
+            "message": "More than one employee matches. Ask which one.",
+            "candidates": list(match["name"]),
+        }
 
     row = match.iloc[0]
     issues = []
@@ -85,4 +95,56 @@ def compare_skills_to_role(name: str, role: str) -> dict:
         "meets_experience": bool(meets_experience),
         "meets_review_score": bool(meets_review),
         "meets_all_requirements": bool(not gaps and meets_experience and meets_review),
+    }
+
+def list_roles() -> dict:
+    """List every role that exists, with its requirements."""
+    roles = load_roles()
+    return {
+        "roles": [
+            {
+                "role": r["role"],
+                "required_skills": parse_skills(r["required_skills"]),
+                "min_years_experience": int(r["min_years_experience"]),
+                "min_review_score": float(r["min_review_score"]),
+            }
+            for _, r in roles.iterrows()
+        ]
+    }
+
+
+def find_eligible_roles(name: str) -> dict:
+    """Check one employee against every role and report which they qualify for."""
+    emp = get_employee(name)
+    if emp["status"] != "ok":
+        return emp
+    if emp["data_issues"]:
+        return {
+            "status": "insufficient_data",
+            "employee": emp["name"],
+            "data_issues": emp["data_issues"],
+            "message": "Cannot assess reliably. Ask HR to fix the data first.",
+        }
+
+    results = []
+    for _, r in load_roles().iterrows():
+        if r["role"].strip().lower() == str(emp["job_title"]).strip().lower():
+            continue  # skip the role they already hold
+        check = compare_skills_to_role(emp["name"], r["role"])
+        results.append({
+            "role": r["role"],
+            "meets_all_requirements": check["meets_all_requirements"],
+            "skill_gaps": check["skill_gaps"],
+            "meets_experience": check["meets_experience"],
+            "meets_review_score": check["meets_review_score"],
+        })
+    return {
+        "status": "ok",
+        "employee": emp["name"],
+        "current_title": emp["job_title"],
+        "current_department": emp["department"],
+        "years_in_current_role": emp["years_in_current_role"],
+        "note": "This checks skills, experience and review score only. "
+                "Policy rules (time in role, internal mobility) are NOT checked here.",
+        "roles": results,
     }
