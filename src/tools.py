@@ -1,5 +1,5 @@
 import pandas as pd
-from src.data_loader import load_employees, load_roles
+from src.data_loader import load_employees, load_roles, load_courses
 
 
 def parse_skills(skills_str):
@@ -147,4 +147,90 @@ def find_eligible_roles(name: str) -> dict:
         "note": "This checks skills, experience and review score only. "
                 "Policy rules (time in role, internal mobility) are NOT checked here.",
         "roles": results,
+    }
+
+def recommend_training(name: str, target_role: str) -> dict:
+    """Recommend catalogue courses that close an employee's skill gaps for a target role."""
+    check = compare_skills_to_role(name, target_role)
+    if check["status"] != "ok":
+        return check
+
+    emp = get_employee(name)
+    completed = set(emp["training_completed"])
+    courses = load_courses()
+
+    plan, unresolved, planned = [], [], set()
+
+    for gap in check["skill_gaps"]:
+        options = courses[courses["skill_trained"] == gap["skill"]]
+        if options.empty:
+            unresolved.append({"skill": gap["skill"], "reason": "no course in the catalogue"})
+            continue
+
+        enough = options[options["level_gained"] >= gap["needs"]].sort_values("cost_zar")
+        if enough.empty:
+            chosen = options.sort_values("level_gained", ascending=False).iloc[0]
+            partial = True
+        else:
+            chosen = enough.iloc[0]
+            partial = False
+
+        if chosen["course_code"] in completed:
+            unresolved.append({
+                "skill": gap["skill"],
+                "reason": f"{chosen['course_code']} is already completed but the skill level "
+                          "is still below the requirement; check the skills record",
+            })
+            continue
+
+        # Walk back through prerequisites the employee has not completed yet.
+        chain, current, depth = [], chosen, 0
+        while current is not None and depth < 5:
+            code = current["course_code"]
+            if code in completed or code in planned:
+                break
+            chain.append(current)
+            prereq = current["prerequisite_code"]
+            if pd.isna(prereq) or str(prereq).strip() == "":
+                break
+            prereq = str(prereq).strip()
+            if prereq in completed or prereq in planned:
+                break
+            found = courses[courses["course_code"] == prereq]
+            current = found.iloc[0] if not found.empty else None
+            depth += 1
+
+        for course in reversed(chain):          # prerequisites first
+            is_main = course["course_code"] == chosen["course_code"]
+            plan.append({
+                "course_code": course["course_code"],
+                "course_name": course["course_name"],
+                "skill": course["skill_trained"],
+                "level_gained": int(course["level_gained"]),
+                "duration_days": int(course["duration_days"]),
+                "cost_zar": float(course["cost_zar"]),
+                "reason": (f"closes gap in {gap['skill']} (has {gap['has']}, needs {gap['needs']})"
+                           + (" - only partly, the best available course is below the required level"
+                              if is_main and partial else "")
+                           if is_main else f"prerequisite for {chosen['course_code']}"),
+            })
+            planned.add(course["course_code"])
+
+    non_training = []
+    if not check["meets_experience"]:
+        non_training.append("does not meet the minimum years of experience (training cannot fix this)")
+    if not check["meets_review_score"]:
+        non_training.append("review score is below the minimum (training cannot fix this)")
+
+    return {
+        "status": "ok",
+        "employee": emp["name"],
+        "target_role": check["role"],
+        "plan": plan,
+        "total_cost_zar": sum(p["cost_zar"] for p in plan),
+        "total_duration_days": sum(p["duration_days"] for p in plan),
+        "unresolved_gaps": unresolved,
+        "non_training_gaps": non_training,
+        "note": "Budget limits and approval thresholds are NOT checked here; "
+                "check training_policy.txt.",
     }

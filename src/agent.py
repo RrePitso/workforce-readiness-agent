@@ -7,8 +7,8 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types, errors
 from pydantic import BaseModel
-from src.tools import (get_employee, compare_skills_to_role,
-                       list_roles, find_eligible_roles)
+from src.tools import (get_employee, compare_skills_to_role, list_roles,
+                       find_eligible_roles, recommend_training)
 from src.policy_search import search_policies
 
 load_dotenv()
@@ -38,6 +38,7 @@ TOOLS = {
     "list_roles": list_roles,
     "find_eligible_roles": find_eligible_roles,
     "search_policies": search_policies,
+    "recommend_training": recommend_training,
 }
 
 SYSTEM = """You are an HR assistant for Karoo Retail Group. You help an HR manager
@@ -69,6 +70,11 @@ Rules:
   the outcome for this specific person (for example, their tenure falls between the
   two limits). If every applicable policy gives the same answer, use "ready" or
   "not_ready" and mention the conflict in the reasons.
+- For training questions, use recommend_training with the person's name and target role.
+  If no target role was given, ask for one. Then use search_policies to check
+  training_policy.txt for the annual budget and the approval threshold, and say clearly
+  whether the total cost needs manager approval or exceeds the budget.
+- Only recommend courses returned by recommend_training. Never invent courses.
 - Never mark someone "ready" unless you have cited at least one policy file.  
 - Cite the policy file your answer relies on."""
 
@@ -108,12 +114,14 @@ def run_agent(question, max_steps=8):
 class Recommendation(BaseModel):
     employee: Optional[str]
     target_role: Optional[str]
-    decision: Literal["ready", "not_ready", "insufficient_data",
-                      "policy_conflict", "out_of_scope"]
+    decision: Literal["ready", "not_ready", "training_recommended",
+                      "insufficient_data", "policy_conflict", "out_of_scope"]
     reasons: List[str]
     sources: List[str]
     confidence: Literal["high", "medium", "low"]
     open_questions: List[str]
+    training_plan: List[str]
+    total_cost_zar: Optional[float]
     needs_human_approval: bool = True
 
 
@@ -126,7 +134,13 @@ def get_recommendation(question):
     )
     response = call_model(
         contents=f"Question: {question}\n\nAnswer given:\n{answer}\n\n"
-                 "Fill in the schema using only what the answer says.",
+                 "Fill in the schema using only what the answer says.\n"
+                 "- If the question asks what training someone needs and a course plan "
+                 "was given, use decision 'training_recommended'.\n"
+                 "- List each course in training_plan as 'CODE name (Rxxxx)', in order, "
+                 "and put the total cost in total_cost_zar. Otherwise leave "
+                 "training_plan empty and total_cost_zar null.\n"
+                 "- In reasons, state whether manager approval is needed and why.",
         config=config,
     )
     rec = response.parsed
@@ -146,10 +160,13 @@ def request_approval(rec):
         print("\nNothing to approve: no action can be forwarded from this result.")
         approved = False
     else:
-        choice = input("\nApprove forwarding this to the line manager? (y/n): ").strip().lower()
+        while True:
+            choice = input("\nApprove forwarding this to the line manager? (y/n): ").strip().lower()
+            if choice in ("y", "n"):
+                break
+            print("Please type y or n.")
         approved = choice == "y"
         print("Approved and logged." if approved else "Rejected and logged.")
-
     with open("approvals_log.jsonl", "a", encoding="utf-8") as f:
         f.write(json.dumps({
             "time": datetime.now().isoformat(),
