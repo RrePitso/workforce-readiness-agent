@@ -1,0 +1,5 @@
+role,required_skills,min_years_experience,min_review_score
+Store Supervisor,people_management:3;stock_control:3;customer_service:3;scheduling:3,3,3.0
+Regional Supervisor,people_management:4;stock_control:4;conflict_resolution:3;scheduling:3;reporting:3;budgeting:3;health_and_safety:3,5,3.8
+Logistics Coordinator,stock_control:4;scheduling:4;reporting:3;health_and_safety:3,3,3.2
+Customer Care Team Lead,customer_service:4;conflict_resolution:4;people_management:3;reporting:2,3,3.5

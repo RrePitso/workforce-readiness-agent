@@ -1,0 +1,11 @@
+course_code,course_name,skill_trained,level_gained,duration_days,cost_zar,prerequisite_code
+C101,People Management Basics,people_management,2,3,2500,
+C102,Advanced People Management,people_management,4,4,6500,C101
+C201,Stock Control Essentials,stock_control,3,2,1800,
+C202,Advanced Inventory Systems,stock_control,4,3,4200,C201
+C301,Customer Service Excellence,customer_service,4,2,2000,
+C401,Conflict Resolution Workshop,conflict_resolution,3,2,2200,
+C501,Shift Scheduling Fundamentals,scheduling,3,1,1200,
+C601,Retail Reporting and Analytics,reporting,3,3,3500,
+C701,Health and Safety Compliance,health_and_safety,4,2,1500,
+C801,Budgeting for Supervisors,budgeting,3,3,4800,

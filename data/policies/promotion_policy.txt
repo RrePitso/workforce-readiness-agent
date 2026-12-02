@@ -1,0 +1,19 @@
+KAROO RETAIL GROUP - PROMOTION POLICY
+
+1. Purpose: This policy sets the minimum conditions an employee must meet before being recommended for promotion.
+
+2. Review score: An employee must have a last review score at or above the minimum set for the target role in roles.csv. No role may set a minimum below 3.0.
+
+3. Time in current role: An employee must have completed at least 12 months in their current role before being recommended for promotion.
+
+4. Exception: An employee with a last review score of 4.5 or higher may be recommended after 6 months in their current role, provided the line manager gives a written motivation.
+
+5. Skills: Every required skill listed for the target role must be held at or above the stated minimum level. A single skill below the minimum means the employee is not yet ready.
+
+6. Experience: Total years of experience must meet the minimum for the target role.
+
+7. Incomplete records: If skills, review score or tenure data is missing or inconsistent, the record must be corrected by HR before readiness is assessed.
+
+8. Approval: Every promotion must be approved by the employee's line manager and the HR manager. No promotion may be approved automatically or by an AI assistant. An assistant may only provide a recommendation and the reasons for it.
+
+9. Records: The reasons for each promotion decision must be recorded in the employee file.

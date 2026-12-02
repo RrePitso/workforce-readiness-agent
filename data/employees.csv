@@ -1,0 +1,21 @@
+employee_id,name,job_title,department,years_experience,years_in_current_role,skills,last_review_score,training_completed
+E001,Thandiwe Mokoena,Store Supervisor,Store Operations,8,3,people_management:4;stock_control:5;conflict_resolution:4;scheduling:4;reporting:4;budgeting:3;health_and_safety:4;customer_service:4,4.4,C101;C102;C201;C202;C501;C801;C701
+E002,Pieter van der Merwe,Store Supervisor,Store Operations,9,4,people_management:5;stock_control:4;conflict_resolution:3;scheduling:5;reporting:3;budgeting:4;health_and_safety:3;customer_service:4,4.1,C101;C102;C201;C601;C801
+E003,Nomvula Dlamini,Store Supervisor,Store Operations,7,2,people_management:4;stock_control:4;conflict_resolution:4;scheduling:4;reporting:4;budgeting:3;health_and_safety:4,4.6,C101;C102;C401;C601;C801;C701
+E004,Sipho Ndlovu,Store Supervisor,Store Operations,6,2,people_management:4;stock_control:4;conflict_resolution:3;scheduling:3;reporting:3;budgeting:2;health_and_safety:3,3.9,C101;C102;C201;C202;C601
+E005,Ayesha Patel,Store Supervisor,Store Operations,5,1,people_management:4;stock_control:4;conflict_resolution:2;scheduling:4;reporting:3;budgeting:3;health_and_safety:3,4.0,C101;C102;C201;C202;C801
+E006,Johan Botha,Logistics Coordinator,Logistics,7,3,people_management:3;stock_control:5;conflict_resolution:3;scheduling:4;reporting:4;budgeting:3;health_and_safety:4,3.9,C201;C202;C501;C601;C801
+E007,Lerato Khumalo,Store Supervisor,Store Operations,6,3,people_management:4;stock_control:4;conflict_resolution:3;scheduling:3;reporting:2;budgeting:3;health_and_safety:3,4.0,C101;C102;C201;C801
+E008,Zanele Ngcobo,Sales Assistant,Store Operations,1,1,customer_service:2;stock_control:1,2.4,C301
+E009,Kagiso Sithole,Stock Clerk,Logistics,2,2,stock_control:2;scheduling:1,2.8,C201
+E010,Fatima Adams,Customer Care Agent,Customer Care,1,1,customer_service:3;conflict_resolution:1,2.6,C301
+E011,Brandon Naidoo,Cashier,Store Operations,3,3,customer_service:2;reporting:1,2.2,C301
+E012,Thabo Molefe,Dispatch Clerk,Logistics,2,1,scheduling:2;stock_control:2;health_and_safety:2,2.9,C701
+E013,Elize Joubert,Store Supervisor,Store Operations,5,2,,3.7,C101
+E014,Mandla Zulu,Logistics Coordinator,Logistics,6,3,stock_control:4;scheduling:4;reporting:3;health_and_safety:3;people_management:3,,C201;C501
+E015,Chantelle Pretorius,Customer Care Team Lead,Customer Care,4,6,customer_service:5;conflict_resolution:4;people_management:3;reporting:2,3.9,C301;C401;C101
+E016,Naledi Tshabalala,Customer Care Agent,Customer Care,3,2,customer_service:4;conflict_resolution:3;reporting:2,3.6,C301;C401
+E017,Ruan Venter,Logistics Coordinator,Logistics,5,2,stock_control:4;scheduling:4;reporting:3;health_and_safety:3;people_management:2,3.4,C201;C501;C701
+E018,Precious Mahlangu,Sales Associate,Store Operations,4,2,customer_service:4;stock_control:3;scheduling:2;people_management:2,3.3,C301;C201
+E019,Imran Cassim,Stock Controller,Logistics,4,3,stock_control:4;reporting:3;health_and_safety:3;scheduling:3,3.5,C201;C202;C601
+E020,Busisiwe Radebe,Customer Care Agent,Customer Care,2,1,customer_service:3;conflict_resolution:2,3.1,C301
