@@ -50,6 +50,7 @@ TOOLS = {
     "search_policies": search_policies,
     "recommend_training": recommend_training,
 }
+TOOL_LOG = []   # tools used for the latest question (shown in the web app)
 
 SYSTEM = """You are an HR assistant for Karoo Retail Group. You help an HR manager
 assess promotion readiness and recommend training.
@@ -116,11 +117,12 @@ Rules:
 - Always put the key figures in your answer: years of experience, years in current
   role, review score, skill levels against required levels, course codes and costs,
   and the policy numbers you relied on.
-- Never mark someone "ready" unless you have cited at least one policy file.  
+- Never mark someone "ready" unless you have cited at least one policy file.
 - Cite the policy file your answer relies on."""
 
 
 def run_agent(question, max_steps=8):
+    TOOL_LOG.clear()
     config = types.GenerateContentConfig(
         system_instruction=SYSTEM,
         tools=list(TOOLS.values()),
@@ -138,6 +140,7 @@ def run_agent(question, max_steps=8):
         result_parts = []
         for call in calls:
             print(f"  [step {step + 1}] tool: {call.name} {dict(call.args)}")
+            TOOL_LOG.append(call.name)
             try:
                 result = TOOLS[call.name](**call.args)
             except Exception as e:
@@ -164,6 +167,7 @@ class Recommendation(BaseModel):
     training_plan: List[str]
     total_cost_zar: Optional[float]
     needs_human_approval: bool = True
+
 
 LAST_ANSWER = ""
 
@@ -229,6 +233,17 @@ def get_recommendation(question):
         rec.open_questions.append("No policy source cited; verify against the promotion policy.")
     return rec
 
+
+def log_decision(rec, approved):
+    """Write one decision to the approvals log (used by the terminal and the web app)."""
+    with open("approvals_log.jsonl", "a", encoding="utf-8") as f:
+        f.write(json.dumps({
+            "time": datetime.now().isoformat(),
+            "approved": approved,
+            "recommendation": rec.model_dump(),
+        }) + "\n")
+
+
 def request_approval(rec):
     """Only actionable recommendations need approval. Every outcome is logged."""
     print("\n" + rec.model_dump_json(indent=2))
@@ -244,10 +259,6 @@ def request_approval(rec):
             print("Please type y or n.")
         approved = choice == "y"
         print("Approved and logged." if approved else "Rejected and logged.")
-    with open("approvals_log.jsonl", "a", encoding="utf-8") as f:
-        f.write(json.dumps({
-            "time": datetime.now().isoformat(),
-            "approved": approved,
-            "recommendation": rec.model_dump(),
-        }) + "\n")
+
+    log_decision(rec, approved)
     return approved
