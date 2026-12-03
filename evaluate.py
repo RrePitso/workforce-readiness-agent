@@ -2,11 +2,11 @@ import json
 import sys
 import time
 from typing import List
-
 from google.genai import types
 from pydantic import BaseModel
-
+import src.agent as agent_module
 from src.agent import get_recommendation, call_model
+
 
 ACCEPTED = {
     "answer": {"ready", "not_ready", "training_recommended"},
@@ -76,6 +76,7 @@ def main():
             "passed": passed,
             "error": error,
             "answer": rec.model_dump() if rec else None,
+            "raw_answer": agent_module.LAST_ANSWER if rec else None,
         })
         if error:
             print(f"  ERROR (not scored): {error}")
