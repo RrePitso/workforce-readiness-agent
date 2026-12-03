@@ -3,7 +3,7 @@
 An AI assistant that helps an HR manager decide **who is ready for promotion** and **what training the others need**, using the company's own records and policies.
 
 > All data in this project is fictional. No real people or companies are involved.
-
+> Hosted on: https://workforce-readiness-agent-pkvqgd5kfqnucxphamjkrb.streamlit.app/
 ---
 
 # Part 1: For HR readers (no technical background needed)
