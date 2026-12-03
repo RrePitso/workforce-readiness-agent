@@ -35,7 +35,7 @@ def build_index():
     return len(ids)
 
 
-def search_policies(question: str, n_results: int = 3) -> list:
+def search_policies(question: str, n_results: int = 5) -> list:
     """Return the policy pieces most relevant to the question, with their source file."""
     try:
         collection = client.get_collection("policies")

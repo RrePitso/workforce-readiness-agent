@@ -96,7 +96,8 @@ def main():
     print(f"Errored (not scored): {errored}")
     for r in ran:
         if not r["passed"]:
-            print(f"  FAILED {r['id']}: expected {r['expected_behaviour']}, got {r['got_decision']}")
+            print(f"  FAILED {r['id']}: expected {r['expected_behaviour']}, got {r['got_decision']}"
+                  + (" (decision fine, facts missing)" if r["behaviour_ok"] else ""))
 
     with open("eval_results.json", "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2)
